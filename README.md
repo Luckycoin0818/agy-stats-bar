@@ -2,6 +2,10 @@
 
 轻量级 macOS 顶部菜单栏插件，用于实时统计 **Google Antigravity** 本地的估算费用、总请求数、Token 消耗与缓存命中率。
 
+<p align="center">
+  <img src="./assets/preview.jpg" width="380" alt="AGY Stats Bar 预览" />
+</p>
+
 ## 特性
 
 - **零依赖 & 零模型消耗**：基于 macOS 原生 `osascript`（JXA + Cocoa + WebKit）与系统自带 `ruby` 实现，不依赖 Node.js / Xcode，不经过大模型，不消耗 Token。
