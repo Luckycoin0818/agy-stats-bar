@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Stats</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    html, body {
+      width: 396px;
+      height: 468px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: linear-gradient(160deg, #e3e5e8 0%, #d8dbe0 55%, #e1e3e6 100%);
+      color: #1c1e21;
+    }
+    .container {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    /* 顶部 4 段式切换 */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: 14px;
+      padding: 3px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #55595e;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #111315;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+
+    /* 2x2 指标网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card-label {
+      font-size: 12px;
+      color: #63676d;
+      font-weight: 500;
+    }
+    .card-value {
+      font-size: 23px;
+      font-weight: 700;
+      color: #181a1c;
+      letter-spacing: -0.4px;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: #6f737a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 趋势卡片 */
+    .trend-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      padding: 13px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .trend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .trend-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #42454a;
+    }
+    .mini-seg {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .mini-btn {
+      border: none;
+      background: transparent;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #62666c;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-btn.active {
+      background: #ffffff;
+      color: #111315;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+    }
+
+    /* 柱状图区域 */
+    .chart-wrap {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .y-axis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11px;
+      color: #70757c;
+      min-width: 34px;
+      padding-bottom: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bars-area {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      height: 100%;
+    }
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .bar {
+      width: 100%;
+      max-width: 24px;
+      min-height: 2px;
+      background: linear-gradient(180deg, #35bcff 0%, #24a8f5 100%);
+      border-radius: 5px 5px 2px 2px;
+      transition: height 0.25s ease, filter 0.15s ease;
+    }
+    .bar.zero {
+      height: 0 !important;
+      min-height: 0;
+    }
+    .bar-col:hover .bar {
+      filter: brightness(1.08);
+    }
+    .x-labels {
+      position: absolute;
+      left: 42px;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #70757c;
+      font-variant-numeric: tabular-nums;
+    }
+    .tooltip {
+      position: fixed;
+      background: rgba(28, 30, 34, 0.9);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="segmented" id="rangeTabs">
+      <button class="seg-btn" data-range="today">当天</button>
+      <button class="seg-btn" data-range="7d">近 7 天</button>
+      <button class="seg-btn" data-range="30d">近 30 天</button>
+      <button class="seg-btn active" data-range="all">全部</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">总成本</div>
+        <div class="card-value" id="valCost">$0.00</div>
+        <div class="card-sub" id="subCost">按参考单价估算</div>
+      </div>
+      <div class="card">
+        <div class="card-label">总请求数</div>
+        <div class="card-value" id="valRequests">0</div>
+        <div class="card-sub">模型响应次数</div>
+      </div>
+      <div class="card">
+        <div class="card-label">真实消耗 Tokens</div>
+        <div class="card-value" id="valTokens">0</div>
+        <div class="card-sub" id="subTokens">输入 0 · 输出 0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">缓存命中率</div>
+        <div class="card-value" id="valHit">0%</div>
+        <div class="card-sub" id="subHit">创建 0 · 命中 0</div>
+      </div>
+    </div>
+
+    <div class="trend-card">
+      <div class="trend-header">
+        <div class="trend-title" id="trendTitle">使用趋势 · 全部</div>
+        <div class="mini-seg" id="metricTabs">
+          <button class="mini-btn" data-metric="tokens">Tokens</button>
+          <button class="mini-btn" data-metric="requests">请求</button>
+          <button class="mini-btn active" data-metric="cost">成本</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="y-axis" id="yAxis">
+          <span>$0</span><span>$0</span><span>$0</span>
+        </div>
+        <div class="bars-area" id="barsArea"></div>
+        <div class="x-labels" id="xLabels"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const RANGE_NAMES = { today: '当天', '7d': '近 7 天', '30d': '近 30 天', all: '全部' };
+    let currentRange = 'all';
+    let currentMetric = 'cost';
+    let DATA = null;
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+    function fmtCompact(n) {
+      n = Number(n || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 100e6 ? 0 : 1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 100e3 ? 0 : 1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+    function fmtAxis(val, metric) {
+      if (metric === 'cost') {
+        if (val === 0) return '$0';
+        return val >= 10 ? '$' + Math.round(val) : '$' + val.toFixed(2);
+      }
+      if (metric === 'tokens') return fmtCompact(val);
+      return String(Math.round(val));
+    }
+
+    function render() {
+      if (!DATA) return;
+      const d = DATA[currentRange];
+      if (!d) return;
+
+      document.getElementById('valCost').textContent = '$' + d.cost.toFixed(2);
+      document.getElementById('valRequests').textContent = fmtNum(d.requests);
+      document.getElementById('valTokens').textContent = fmtCompact(d.total_tokens);
+      document.getElementById('subTokens').textContent = `输入 ${fmtCompact(d.input_tokens)} · 输出 ${fmtCompact(d.output_tokens)}`;
+      document.getElementById('valHit').textContent = d.cache_hit_rate.toFixed(1) + '%';
+      document.getElementById('subHit').textContent = `创建 ${fmtCompact(d.cache_write_tokens)} · 命中 ${fmtCompact(d.cache_read_tokens)}`;
+      document.getElementById('trendTitle').textContent = `使用趋势 · ${RANGE_NAMES[currentRange]}`;
+
+      const trend = d.trend || [];
+      const vals = trend.map(item => item[currentMetric] || 0);
+      let maxVal = Math.max(...vals, 0);
+      if (maxVal === 0) maxVal = currentMetric === 'cost' ? 1 : 10;
+
+      document.getElementById('yAxis').innerHTML = `
+        <span>${fmtAxis(maxVal, currentMetric)}</span>
+        <span>${fmtAxis(maxVal / 2, currentMetric)}</span>
+        <span>${fmtAxis(0, currentMetric)}</span>
+      `;
+
+      const barsArea = document.getElementById('barsArea');
+      barsArea.innerHTML = '';
+      const tip = document.getElementById('tooltip');
+
+      trend.forEach(item => {
+        const v = item[currentMetric] || 0;
+        const pct = maxVal > 0 ? (v / maxVal) * 100 : 0;
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (v <= 0 ? ' zero' : '');
+        bar.style.height = Math.max(pct, v > 0 ? 4 : 0) + '%';
+        col.appendChild(bar);
+
+        col.addEventListener('mouseenter', (e) => {
+          const text = currentMetric === 'cost'
+            ? `${item.label}: $${v.toFixed(2)}`
+            : currentMetric === 'tokens'
+            ? `${item.label}: ${fmtCompact(v)} Tokens`
+            : `${item.label}: ${fmtNum(v)} 次`;
+          tip.textContent = text;
+          tip.style.opacity = '1';
+          tip.style.left = Math.min(Math.max(e.clientX - 40, 8), 270) + 'px';
+          tip.style.top = (e.clientY - 30) + 'px';
+        });
+        col.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+        barsArea.appendChild(col);
+      });
+
+      const xLabels = document.getElementById('xLabels');
+      xLabels.innerHTML = '';
+      if (trend.length > 0) {
+        const step = Math.max(1, Math.floor((trend.length - 1) / 4));
+        const indices = new Set([0, trend.length - 1]);
+        for (let i = 0; i < trend.length; i += step) indices.add(i);
+        Array.from(indices).sort((a, b) => a - b).slice(0, 5).forEach(idx => {
+          const span = document.createElement('span');
+          span.textContent = trend[idx].label;
+          xLabels.appendChild(span);
+        });
+      }
+    }
+
+    document.getElementById('rangeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRange = btn.dataset.range;
+      render();
+    });
+
+    document.getElementById('metricTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.mini-btn');
+      if (!btn) return;
+      document.querySelectorAll('.mini-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMetric = btn.dataset.metric;
+      render();
+    });
+
+    window.setUsageData = function(jsonData) {
+      DATA = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
+      render();
+    };
+    (function loadLatest() {
+      var s = document.createElement('script');
+      s.src = 'data.js?t=' + Date.now();
+      s.onload = function() {
+        if (window.USAGE_DATA) window.setUsageData(window.USAGE_DATA);
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
