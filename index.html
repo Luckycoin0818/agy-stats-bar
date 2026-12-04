@@ -305,7 +305,7 @@
       document.getElementById('valTokens').textContent = fmtCompact(d.total_tokens);
       document.getElementById('subTokens').textContent = `输入 ${fmtCompact(d.input_tokens)} · 输出 ${fmtCompact(d.output_tokens)}`;
       document.getElementById('valHit').textContent = d.cache_hit_rate.toFixed(1) + '%';
-      document.getElementById('subHit').textContent = `创建 ${fmtCompact(d.cache_write_tokens)} · 命中 ${fmtCompact(d.cache_read_tokens)}`;
+      document.getElementById('subHit').textContent = `命中 ${fmtCompact(d.cache_read_tokens)} · 总输入 ${fmtCompact(d.input_tokens + d.cache_read_tokens)}`;
       document.getElementById('trendTitle').textContent = `使用趋势 · ${RANGE_NAMES[currentRange]}`;
 
       const trend = d.trend || [];
